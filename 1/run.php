@@ -14,5 +14,5 @@
 
 	echo 'Part 1: ', $part1, "\n";
 
-	// $part2 = 0;
-	// echo 'Part 2: ', $part2, "\n";
+	$part2 = $part1 = array_product(array_slice($keys, count($keys) - 3));
+	echo 'Part 2: ', $part2, "\n";
