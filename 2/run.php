@@ -39,12 +39,19 @@
 	echo 'Part 1: ', $part1, "\n";
 	$part2 = 0;
 
-	$newProgram = [];
 	$available = array_count_values($program);
 
+	$last = 'r';
 	foreach (['r', 'v', 'b', 'g', 'y', 'o'] as $o) {
-		$newProgram = array_merge($newProgram, array_fill(0, $available[$o] ?? 0, $o));
+		if (($available[$o] ?? 0) > 0) {
+			// Move to next letter
+			$distance = calculateDistance([$o], $last);
+			$part2 += $distance;
+
+			// Move to same letter a few more times.
+			$part2 += ($available[$o] - 1) * count($order);
+			$last = $o;
+		}
 	}
 
-	$part2 = calculateDistance($newProgram);
 	echo 'Part 2: ', $part2, "\n";
