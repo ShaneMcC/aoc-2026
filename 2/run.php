@@ -15,7 +15,7 @@
 		$current = array_search($position, $order);
 		$want = array_search($wanted, $order);
 
-		if ($want == FALSE) { return FALSE; }
+		if ($want === FALSE) { return FALSE; }
 
 		if ($want > $current) {
 			return $want - $current;
