@@ -42,22 +42,8 @@
 	$newProgram = [];
 	$available = array_count_values($program);
 
-	for ($i = 0; $i < count($program); $i++) {
-		$current = $newProgram[count($newProgram) - 1] ?? 'r';
-		$worstOption = '';
-		$worstDistance = 0;
-		foreach ($order as $o) {
-			if (!isset($available[$o]) || $available[$o] <= 0) { continue; }
-
-			$distance = calculateDistance([$o], $current);
-			if ($distance > $worstDistance) {
-				$worstDistance = $distance;
-				$worstOption = $o;
-			}
-		}
-
-		$newProgram[] = $worstOption;
-		$available[$worstOption]--;
+	foreach (['r', 'v', 'b', 'g', 'y', 'o'] as $o) {
+		$newProgram = array_merge($newProgram, array_fill(0, $available[$o] ?? 0, $o));
 	}
 
 	$part2 = calculateDistance($newProgram);
