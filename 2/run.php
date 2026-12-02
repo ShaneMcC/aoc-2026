@@ -40,24 +40,24 @@
 	$part2 = 0;
 
 	$newProgram = [];
-	$available = $program;
+	$available = array_count_values($program);
 
-	$current = 'r';
-	while (!empty($available)) {
-		$worstIndex = -1;
+	for ($i = 0; $i < count($program); $i++) {
+		$current = $newProgram[count($newProgram) - 1] ?? 'r';
+		$worstOption = '';
 		$worstDistance = 0;
 		foreach ($order as $o) {
-			$location = array_search($o, $available);
-			if ($location === FALSE) { continue; }
+			if (!isset($available[$o]) || $available[$o] <= 0) { continue; }
+
 			$distance = calculateDistance([$o], $current);
 			if ($distance > $worstDistance) {
 				$worstDistance = $distance;
-				$worstIndex = $location;
+				$worstOption = $o;
 			}
 		}
 
-		$newProgram[] = $available[$worstIndex];
-		unset($available[$worstIndex]);
+		$newProgram[] = $worstOption;
+		$available[$worstOption]--;
 	}
 
 	$part2 = calculateDistance($newProgram);
