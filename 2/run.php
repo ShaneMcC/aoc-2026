@@ -7,12 +7,15 @@
 	$order = ['r', 'o', 'y', 'g', 'b', 'v'];
 	$pos = 'r';
 
-	function getNextPos($wanted = '') {
-		global $pos, $order;
-		if ($wanted == '') { return 1; }
+	function getNextPos($position, $wanted) {
+		global $order;
 
-		$current = array_search($pos, $order);
+		if ($position == $wanted) { return count($order); }
+
+		$current = array_search($position, $order);
 		$want = array_search($wanted, $order);
+
+		if ($want == FALSE) { return FALSE; }
 
 		if ($want > $current) {
 			return $want - $current;
@@ -21,16 +24,41 @@
 		}
 	}
 
-	$part1 = 0;
-
-	foreach ($program as $p) {
-		$next = getNextPos($p);
-		$part1 += $next;
-		$pos = $p;
+	function calculateDistance($program, $start = 'r') {
+		$distance = 0;
+		$position = $start;
+		foreach ($program as $p) {
+			$next = getNextPos($position, $p);
+			$distance += $next;
+			$position = $p;
+		}
+		return $distance;
 	}
 
-
+	$part1 = calculateDistance($program);
 	echo 'Part 1: ', $part1, "\n";
+	$part2 = 0;
 
-	// $part2 = 0;
-	// echo 'Part 2: ', $part2, "\n";
+	$newProgram = [];
+	$available = $program;
+
+	$current = 'r';
+	while (!empty($available)) {
+		$worstIndex = -1;
+		$worstDistance = 0;
+		foreach ($order as $o) {
+			$location = array_search($o, $available);
+			if ($location === FALSE) { continue; }
+			$distance = calculateDistance([$o], $current);
+			if ($distance > $worstDistance) {
+				$worstDistance = $distance;
+				$worstIndex = $location;
+			}
+		}
+
+		$newProgram[] = $available[$worstIndex];
+		unset($available[$worstIndex]);
+	}
+
+	$part2 = calculateDistance($newProgram);
+	echo 'Part 2: ', $part2, "\n";
