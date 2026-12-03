@@ -31,10 +31,10 @@
 					[$x3, $y3] = [$x2 - $down, $y2 + $along];
 					[$x4, $y4] = [$x3 - $along, $y3 - $down];
 
-					if (($map[$y1][$x1] ?? '.') == '#'
-						&& ($map[$y2][$x2] ?? '.') == '#'
-						&& ($map[$y3][$x3] ?? '.') == '#'
-						&& ($map[$y4][$x4] ?? '.') == '#') {
+					if (isset($map[$y1][$x1])
+						&& isset($map[$y2][$x2])
+						&& isset($map[$y3][$x3])
+						&& isset($map[$y4][$x4])) {
 
 						$count++;
 
