@@ -449,8 +449,10 @@
 	 * @param  $border (Default: false) Include a border
 	 * @param  $title (Default: '') If we are drawing a border, should we also
 	 *                draw a title box?
+	 * @param $forceCellText (Default: false) Force display cell text even if >1
+	 *                       character
 	 */
-	function drawSparseMap($map, $empty = '.', $border = false, $title = '') {
+	function drawSparseMap($map, $empty = '.', $border = false, $title = '', $forceCellText = false) {
 		[$minX, $minY, $maxX, $maxY] = getBoundingBox($map);
 		$width = ($maxX - $minX) + 1;
 
@@ -471,7 +473,7 @@
 		for ($y = $minY; $y <= $maxY; $y++) {
 			if ($border) { echo '│'; }
 			for ($x = $minX; $x <= $maxX; $x++) {
-				echo isset($map[$y][$x]) ? (strlen($map[$y][$x]) > 1 ? strlen($map[$y][$x]) : $map[$y][$x]) : $empty;
+				echo isset($map[$y][$x]) ? (!$forceCellText && strlen($map[$y][$x]) > 1 ? strlen($map[$y][$x]) : $map[$y][$x]) : $empty;
 			}
 			if ($border) { echo '│'; }
 			echo "\n";
