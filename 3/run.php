@@ -3,11 +3,6 @@
 	require_once(dirname(__FILE__) . '/../common/common.php');
 	$map = getInputSparseMap();
 
-	function getSquareCorners($map, $x, $y, $dist, $requireAlignment = true) {
-
-	}
-
-
 	function countSquares($map, $requireAlignment = true) {
 		$count = 0;
 		[$minX, $minY, $maxX, $maxY] = getBoundingBox($map);
@@ -26,10 +21,20 @@
 					$along = $dist-$i;
 					$down = $i;
 
-					[$x1, $y1] = [$x, $y];
-					[$x2, $y2] = [$x1 + $along, $y1 + $down];
-					[$x3, $y3] = [$x2 - $down, $y2 + $along];
-					[$x4, $y4] = [$x3 - $along, $y3 - $down];
+					if (($x + $along) > $maxX) { continue; }
+					if (($x - $down) < $minY) { continue; }
+
+					$x1 = $x;
+					$y1 = $y;
+
+					$x2 = $x1 + $along;
+					$y2 = $y1 + $down;
+
+					$x3 = $x2 - $down;
+					$y3 = $y2 + $along;
+
+					$x4 = $x3 - $along;
+					$y4 = $y3 - $down;
 
 					if (isset($map[$y1][$x1])
 						&& isset($map[$y2][$x2])
