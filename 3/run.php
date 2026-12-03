@@ -3,21 +3,25 @@
 	require_once(dirname(__FILE__) . '/../common/common.php');
 	$map = getInputSparseMap();
 
-	function countSquares($map, $requireAlignment = true) {
+	function countSquares($map, $aligned = true) {
 		$count = 0;
 		[$minX, $minY, $maxX, $maxY] = getBoundingBox($map);
 
 		foreach (cells($map) as [$x, $y, $cell]) {
-			if ($requireAlignment) {
+			if ($aligned) {
 				$maxDX = $maxX - $x;
 				$maxDY = $maxY - $y;
 				$maxD = min($maxDX, $maxDY);
+				$start = 0;
 			} else {
 				$maxD = max($maxX, $maxY);
+				$start = 1;
 			}
 
 			for ($dist = 1; $dist <= $maxD; $dist++) {
-				for ($i = 0; $i < $dist; $i++) {
+				$end = $aligned ? 1 : $dist;
+
+				for ($i = $start; $i < $end; $i++) {
 					$along = $dist-$i;
 					$down = $i;
 
@@ -44,7 +48,7 @@
 						$count++;
 
 						if (isDebug()) {
-							$title = "${dist} wide square at [${x}, ${y}]";
+							$title = "{$dist} wide square at [{$x}, {$y}]";
 							$copyMap = $map;
 
 							$copyMap[$y1][$x1] = "\033[0;32m" . '#' . "\033[0m";
@@ -55,8 +59,6 @@
 							drawSparseMap($copyMap, ' ', true, $title, true);
 						}
 					}
-
-					if ($requireAlignment) { break; }
 				}
 			}
 		}
@@ -67,5 +69,5 @@
 	$part1 = countSquares($map);
 	echo 'Part 1: ', $part1, "\n";
 
-	$part2 = countSquares($map, false);
+	$part2 = $part1 + countSquares($map, false);
 	echo 'Part 2: ', $part2, "\n";
