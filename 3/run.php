@@ -44,7 +44,7 @@
 						$count++;
 
 						if (isDebug()) {
-							$title = "${i} wide square at [${x}, ${y}]";
+							$title = "${dist} wide square at [${x}, ${y}]";
 							$copyMap = $map;
 
 							$copyMap[$y1][$x1] = "\033[0;32m" . '#' . "\033[0m";
