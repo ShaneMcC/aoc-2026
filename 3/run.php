@@ -5,37 +5,41 @@
 
 	function countSquares($map, $aligned = true) {
 		$count = 0;
-		[$minX, $minY, $maxX, $maxY] = getBoundingBox($map);
 
-		foreach (cells($map) as [$x1, $y1, $cell]) {
-			foreach (cells($map) as [$x2, $y2, $cell]) {
-				if ($x2 == $x1 && $y2 == $y1) { continue; } // Ignore us
-				if ($x2 <= $x1 || $y2 < $y1) { continue; } // Ignore anything before us or aligned below us
-				if ($aligned && $y1 != $y2) { continue; } // If we want aligned, only care about the same row
-				if (!$aligned && $y1 == $y2) { continue; } // Otherwise, care about anything else.
+		foreach ($map as $y1 => $row1) {
+			foreach ($row1 as $x1 => $_) {
+				foreach ($map as $y2 => $row2) {
+					foreach ($row2 as $x2 => $__) {
 
-				$dX = $x2 - $x1;
-				$dY = $y2 - $y1;
+						if ($x2 == $x1 && $y2 == $y1) { continue; } // Ignore us
+						if ($x2 <= $x1 || $y2 < $y1) { continue; } // Ignore anything before us or aligned below us
+						if ($aligned && $y1 != $y2) { continue; } // If we want aligned, only care about the same row
+						if (!$aligned && $y1 == $y2) { continue; } // Otherwise, care about anything else.
 
-				$x3 = $x2 - $dY;
-				$y3 = $y2 + $dX;
+						$dX = $x2 - $x1;
+						$dY = $y2 - $y1;
 
-				$x4 = $x3 - $dX;
-				$y4 = $y3 - $dY;
+						$x3 = $x2 - $dY;
+						$y3 = $y2 + $dX;
 
-				if (isset($map[$y3][$x3]) && isset($map[$y4][$x4])) {
-					$count++;
+						$x4 = $x3 - $dX;
+						$y4 = $y3 - $dY;
 
-					if (isDebug()) {
-						$title = "{$dx} wide square at [{$x}, {$y}]";
-						$copyMap = $map;
+						if (isset($map[$y3][$x3]) && isset($map[$y4][$x4])) {
+							$count++;
 
-						$copyMap[$y1][$x1] = "\033[0;32m" . '1' . "\033[0m";
-						$copyMap[$y2][$x2] = "\033[0;32m" . '2' . "\033[0m";
-						$copyMap[$y3][$x3] = "\033[0;32m" . '3' . "\033[0m";
-						$copyMap[$y4][$x4] = "\033[0;32m" . '4' . "\033[0m";
+							if (isDebug()) {
+								$title = "{$dx} wide square at [{$x}, {$y}]";
+								$copyMap = $map;
 
-						drawSparseMap($copyMap, ' ', true, $title, true);
+								$copyMap[$y1][$x1] = "\033[0;32m" . '1' . "\033[0m";
+								$copyMap[$y2][$x2] = "\033[0;32m" . '2' . "\033[0m";
+								$copyMap[$y3][$x3] = "\033[0;32m" . '3' . "\033[0m";
+								$copyMap[$y4][$x4] = "\033[0;32m" . '4' . "\033[0m";
+
+								drawSparseMap($copyMap, ' ', true, $title, true);
+							}
+						}
 					}
 				}
 			}
