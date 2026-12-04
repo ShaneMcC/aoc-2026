@@ -23,7 +23,7 @@
 				$x4 = $x3 - $dX;
 				$y4 = $y3 - $dY;
 
-				if (isset($map[$y1][$x1]) && isset($map[$y2][$x2]) && isset($map[$y3][$x3]) && isset($map[$y4][$x4])) {
+				if (isset($map[$y3][$x3]) && isset($map[$y4][$x4])) {
 					$count++;
 
 					if (isDebug()) {
