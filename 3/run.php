@@ -6,15 +6,17 @@
 	function countSquares($map, $aligned = true) {
 		$count = 0;
 
+		// Look at every tree
 		foreach ($map as $y1 => $row1) {
 			foreach ($row1 as $x1 => $_) {
-				foreach ($map as $y2 => $row2) {
-					foreach ($row2 as $x2 => $__) {
 
+				// Look at every OTHER tree
+				foreach ($map as $y2 => $row2) {
+					if ($y2 < $y1) { continue; } // Ignore anything before us
+					foreach ($row2 as $x2 => $__) {
+						if ($x2 <= $x1) { continue; } // Ignore anything before us or aligned below us
 						if ($x2 == $x1 && $y2 == $y1) { continue; } // Ignore us
-						if ($x2 <= $x1 || $y2 < $y1) { continue; } // Ignore anything before us or aligned below us
-						if ($aligned && $y1 != $y2) { continue; } // If we want aligned, only care about the same row
-						if (!$aligned && $y1 == $y2) { continue; } // Otherwise, care about anything else.
+						if (!$aligned && $y1 == $y2) { continue; } // If looking for mis-aligned trees, ignore aligned ones.
 
 						$dX = $x2 - $x1;
 						$dY = $y2 - $y1;
@@ -41,6 +43,7 @@
 							}
 						}
 					}
+					if ($aligned) { break; } // Aligned only cares about the first inner row.
 				}
 			}
 		}
