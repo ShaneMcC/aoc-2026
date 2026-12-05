@@ -7,38 +7,27 @@
 	function getMatchingBarcode($barcode) {
 		global $colours;
 
-		// This is obviously inefficient... and I *know* it won't scale to part 2...
-		$possibleStrs = [''];
-		$barcodeLen = strlen($barcode);
-		while (!empty($possibleStrs)) {
-			$thisStr = array_shift($possibleStrs);
-			$thisStrLen = strlen($thisStr);
-			if ($thisStrLen >= $barcodeLen) { continue; }
+		// Split the barcode into increasing numbers of groups
+		for ($i = 1; $i <= strlen($barcode); $i++) {
+			$split = [];
+			foreach (str_split($barcode, $i) as $s) { $split[] = str_split($s); };
 
-			foreach ($colours as $c) {
-				$testStr = $thisStr . $c;
-				$testStrLen = strlen($testStr);
+			$validatedBarcode = '';
+			// Now, look at every Xth entry in each group
+			for ($j = 0; $j < $i; $j++) {
+				$col = array_column($split, $j);
 
-				// Only bother with ones that could even possibly be a match.
-				if (!fnmatch(substr($barcode, 0, $testStrLen), $testStr)) {
-					continue;
+				// If this entire group is all a single matching character, then it's useful.
+				$acv = array_count_values($col);
+				unset($acv['?']);
+				if (count($acv) <= 1) {
+					$validatedBarcode .= (array_keys($acv)[0] ?? '?');
 				}
-
-				$testBarcode = substr(str_repeat($testStr, ceil($barcodeLen / $testStrLen)), 0, $barcodeLen);
-
-				if (isDebug()) {
-					echo 'Testing: ', $barcode, "\n";
-					echo 'Against: ', $testBarcode, ' from ', $testStr, "\n";
-				}
-
-				if (fnmatch($barcode, $testBarcode)) {
-					return $testStr;
-				}
-
-				$possibleStrs[] = $testStr;
-				if (isDebug()) { echo "\n"; }
 			}
-			if (isDebug()) { echo '======',"\n"; }
+
+			if (strlen($validatedBarcode) == $i) {
+				return $validatedBarcode;
+			}
 		}
 
 		return FALSE;
@@ -57,5 +46,5 @@
 
 	echo 'Part 1: ', $part1, "\n";
 
-	// $part2 = 0;
-	// echo 'Part 2: ', $part2, "\n";
+	$part2 = strlen(getMatchingBarcode(implode("", $input)));
+	echo 'Part 2: ', $part2, "\n";
