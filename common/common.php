@@ -526,6 +526,90 @@
 	}
 
 	/**
+	 * Shift a map a given amount
+	 *
+	 * @param $map The map to shift
+	 * @param $dX X amount to shift the map
+	 * @param $dY Y amount to shift the map
+	 * @return array[] New shifted map
+	 */
+	function shiftMap($map, $dX, $dY) {
+		$newMap = [];
+
+		foreach ($map as $y => $row) {
+			foreach ($row as $x => $cell) {
+				$newMap[$y + $dY][$x + $dX] = $cell;
+			}
+		}
+
+		return $newMap;
+	}
+
+	/**
+	 * Rotate a map a number of times
+	 *
+	 * @param $map The map to rotate
+	 * @param $times (Default: 1) How many times to rotate the map?
+	 * @return array[] Newly rotated mep
+	 */
+	function rotateMap($map, $times = 1) {
+		for ($t = 0; $t < $times % 4; $t++) {
+			$rotate = [];
+			[$minX, $minY, $maxX, $maxY] = getBoundingBox($map);
+
+			for ($y = $minY; $y <= $maxY; $y++) {
+				for ($x = $minX; $x <= $maxX; $x++) {
+					$y2 = $x;
+					$x2 = $maxX - $y;
+
+					$rotate[$y2][$x2] = $map[$y][$x];
+				}
+			}
+
+			$map = $rotate;
+		}
+
+		return $map;
+	}
+
+	/**
+	 * Flip a map horizontally along the X axis.
+	 * (For a vertical flip along the Y axis, rotate twice then flip)
+	 *
+	 * @param $map The map to flip
+	 * @return array[] Newly flipped map
+	 */
+	function flipMap($map) {
+		$flip = [];
+
+		[$minX, $minY, $maxX, $maxY] = getBoundingBox($map);
+		for ($y = $minY; $y <= $maxY; $y++) {
+			for ($x = $minX; $x <= $maxX; $x++) {
+				$flip[$y][$x] = $map[$y][$minX + $maxX - $x];
+			}
+		}
+
+		return $flip;
+	}
+
+	/**
+	 * Find all the possible rotations/flips of a given map.
+	 * Orientations given in the output are 0r, 0f, 90r, 90f, 180r, 180f, 270r, 270f
+	 * (where r is just a rotation, and f is a flip and a rotation.)
+	 *
+	 * @param $map The map to rotate and flip
+	 * @return Generator of $orientation => $map pairs
+	 */
+	function getPossibleMaps($map) {
+		for ($i = 0; $i < 4; $i++) {
+			$r = (90 * $i);
+			yield "{$r}r" => $map;
+			yield "{$r}f" => flipMap($map);
+			$map = rotateMap($map);
+		}
+	}
+
+	/**
 	 * Get all the permutations of an array of items.
 	 * (From: http://stackoverflow.com/a/13194803/310353)
 	 *

@@ -99,60 +99,6 @@
 		$wantedPos[3] = [56, 35];
 	}
 
-	function shiftMap($map, $dX, $dY) {
-		$newMap = [];
-
-		foreach ($map as $y => $row) {
-			foreach ($row as $x => $cell) {
-				$newMap[$y + $dY][$x + $dX] = $cell;
-			}
-		}
-
-		return $newMap;
-	}
-
-	function rotateMap($map, $times = 1) {
-		for ($t = 0; $t < $times % 4; $t++) {
-			$rotate = [];
-			[$minX, $minY, $maxX, $maxY] = getBoundingBox($map);
-
-			for ($y = $minY; $y <= $maxY; $y++) {
-				for ($x = $minX; $x <= $maxX; $x++) {
-					$y2 = $x;
-					$x2 = $maxX - $y;
-
-					$rotate[$y2][$x2] = $map[$y][$x];
-				}
-			}
-
-			$map = $rotate;
-		}
-
-		return $map;
-	}
-
-	function flipMap($map) {
-		$flip = [];
-
-		[$minX, $minY, $maxX, $maxY] = getBoundingBox($map);
-		for ($y = $minY; $y <= $maxY; $y++) {
-			for ($x = $minX; $x <= $maxX; $x++) {
-				$flip[$y][$x] = $map[$y][$minX + $maxX - $x];
-			}
-		}
-
-		return $flip;
-	}
-
-	function getPossibleMaps($map) {
-		for ($i = 0; $i < 4; $i++) {
-			$r = (90 * $i);
-			yield "{$r}r" => $map;
-			yield "{$r}f" => flipMap($map);
-			$map = rotateMap($map);
-		}
-	}
-
 	function findMapLayout($map, $wantedPos) {
 		// We shift the map for 1 of the lights, then check the others to
 		// see if this orientation is correct, so learn the ID that we're shifting to.
