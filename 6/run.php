@@ -27,7 +27,7 @@
 		}
 	}
 
-	// Build the grid
+	// Build the Map
 	$rows = sqrt(count($lights));
 	$placed = [];
 
@@ -86,5 +86,94 @@
 	$part1 = $map[$mid][$mid];
 	echo 'Part 1: ', $part1, "\n";
 
-	// $part2 = 0;
-	// echo 'Part 2: ', $part2, "\n";
+	$wantedPos = [];
+	$wantedLight = 2026;
+	if (isTest()) {
+		$wantedPos[1] = [11, 20];
+		$wantedPos[2] = [10, 22];
+		$wantedPos[3] = [12, 20];
+		$wantedLight = 7;
+	} else {
+		$wantedPos[1] = [47, 30];
+		$wantedPos[2] = [29, 59];
+		$wantedPos[3] = [56, 35];
+	}
+
+	function shiftMap($map, $dX, $dY) {
+		$newMap = [];
+
+		foreach ($map as $y => $row) {
+			foreach ($row as $x => $cell) {
+				$newMap[$y + $dY][$x + $dX] = $cell;
+			}
+		}
+
+		return $newMap;
+	}
+
+	function rotateMap($map, $times = 1) {
+		for ($t = 0; $t < $times % 4; $t++) {
+			$rotate = [];
+			[$minX, $minY, $maxX, $maxY] = getBoundingBox($map);
+
+			for ($y = $minY; $y <= $maxY; $y++) {
+				for ($x = $minX; $x <= $maxX; $x++) {
+					$y2 = $x;
+					$x2 = $maxX - $y;
+
+					$rotate[$y2][$x2] = $map[$y][$x];
+				}
+			}
+
+			$map = $rotate;
+		}
+
+		return $map;
+	}
+
+	function flipMapHorizontal($map) {
+		$flip = [];
+
+		[$minX, $minY, $maxX, $maxY] = getBoundingBox($map);
+		for ($y = $minY; $y <= $maxY; $y++) {
+			$flip[$y] = array_reverse($map[$y]);
+		}
+
+		return $flip;
+	}
+
+	function findMapLayout($map, $wantedPos) {
+		$prepSteps = [[],
+		              ['flipMapHorizontal'],
+		];
+
+		foreach ($prepSteps as $steps) {
+			echo 'Trying setup: ', json_encode($steps), "\n";
+			$newMap = $map;
+
+			foreach ($steps as $step) {
+				echo "\t", 'Step: ', $step, "\n";
+				$newMap = call_user_func($step, $map);
+			}
+
+			// Try all 4 rotations
+			for ($i = 0; $i < 4; $i++) {
+				echo "\t", 'Rotating... ', "\n";
+				$newMap = rotateMap($newMap);
+				$actualPos = [];
+				foreach ($wantedPos as $p => $_) { $actualPos[$p] = findCells($newMap, $p)[0]; }
+
+				// Shift for light 1
+				echo "\t", 'Shifting... ', "\n";
+				$newMap = shiftMap($newMap,($wantedPos[1][0] - $actualPos[1][0]),($wantedPos[1][1] - $actualPos[1][1]));
+				foreach ($wantedPos as $p => $_) { $actualPos[$p] = findCells($newMap, $p)[0]; }
+				if ($wantedPos == $actualPos) { return $newMap; }
+			}
+		}
+
+		die('Unable to find alignment' . "\n");
+	}
+
+ 	$finalLayout = findMapLayout($map, $wantedPos);
+	$part2 = implode(',', findCells($finalLayout, $wantedLight)[0]);
+	echo 'Part 2: ', $part2, "\n";
