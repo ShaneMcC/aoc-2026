@@ -550,17 +550,17 @@
 	 *
 	 * @param $map The map to rotate
 	 * @param $times (Default: 1) How many times to rotate the map?
-	 * @return array[] Newly rotated mep
+	 * @return array[] Newly rotated map
 	 */
 	function rotateMap($map, $times = 1) {
-		for ($t = 0; $t < $times % 4; $t++) {
+		for ($t = 0; $t < (($times % 4) + 4) % 4; $t++) {
 			$rotate = [];
 			[$minX, $minY, $maxX, $maxY] = getBoundingBox($map);
 
-			for ($y = $minY; $y <= $maxY; $y++) {
+			for ($y = $maxY; $y >= $minY; $y--) {
 				for ($x = $minX; $x <= $maxX; $x++) {
-					$y2 = $x;
-					$x2 = $maxX - $y;
+					$y2 = $minY + ($x - $minX);
+					$x2 = $minX + ($maxY - $y);
 
 					$rotate[$y2][$x2] = $map[$y][$x];
 				}
@@ -595,7 +595,7 @@
 	/**
 	 * Find all the possible rotations/flips of a given map.
 	 * Orientations given in the output are 0r, 0f, 90r, 90f, 180r, 180f, 270r, 270f
-	 * (where r is just a rotation, and f is a flip and a rotation.)
+	 * (where r is just a rotation, and f is a rotation then flip)
 	 *
 	 * @param $map The map to rotate and flip
 	 * @return Generator of $orientation => $map pairs
