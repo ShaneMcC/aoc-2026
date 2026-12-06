@@ -6,9 +6,9 @@
 	preg_match_all('#\[(.*?)\]#i', $input, $m);
 	$buttons = $m[1];
 
-	var_dump($buttons);
 	$screen = 0;
 	function pushButton($button, $screen = 0) {
+		$oldScreen = $screen;
 
 		if (preg_match('/^[0-9]$/', $button)) {
 			$screen = ($screen == 0 ? '' : $screen) . $button;
@@ -22,6 +22,10 @@
 			$screen = base_convert($screen, 10, 8);
 		} else if ($button == 'bksp') {
 			$screen = substr($screen, 0, -1);
+		}
+
+		if ($screen > 9999) {
+			return $oldScreen;
 		}
 
 		return (int)$screen;
@@ -42,5 +46,19 @@
 
 	echo 'Part 1: ', $part1, "\n";
 
-	// $part2 = 0;
-	// echo 'Part 2: ', $part2, "\n";
+	$seenStates = [0];
+	$newTests = [0];
+	while (!empty($newTests)) {
+		$state = array_pop($newTests);
+		foreach ($buttons as $b) {
+			$newState = pushButton($b, $state);
+
+			if (!isset($seenStates[$newState])) {
+				$seenStates[$newState] = true;
+				$newTests[] = $newState;
+			}
+		}
+	}
+
+	$part2 = array_sum(array_keys($seenStates));
+	echo 'Part 2: ', $part2, "\n";
