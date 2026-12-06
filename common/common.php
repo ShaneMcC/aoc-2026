@@ -393,7 +393,8 @@
 	 * @return int[] Array of [$minX, $minY, $maxX, $maxY]
 	 */
 	function getBoundingBox($map, $padding = 0): array {
-		$minX = $minY = $maxX = $maxY = 0;
+		$minX = $minY = PHP_INT_MAX;
+		$maxX = $maxY = PHP_INT_MIN;
 		foreach ($map as $y => $row) {
 			$minY = min($minY, $y);
 			$maxY = max($maxY, $y);
