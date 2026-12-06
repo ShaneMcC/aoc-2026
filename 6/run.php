@@ -131,44 +131,45 @@
 		return $map;
 	}
 
-	function flipMapHorizontal($map) {
+	function flipMap($map) {
 		$flip = [];
 
 		[$minX, $minY, $maxX, $maxY] = getBoundingBox($map);
 		for ($y = $minY; $y <= $maxY; $y++) {
-			$flip[$y] = array_reverse($map[$y]);
+			for ($x = $minX; $x <= $maxX; $x++) {
+				$flip[$y][$x] = $map[$y][$minX + $maxX - $x];
+			}
 		}
 
 		return $flip;
 	}
 
+	function getPossibleMaps($map) {
+		for ($i = 0; $i < 4; $i++) {
+			$r = (90 * $i);
+			yield "{$r}r" => $map;
+			yield "{$r}f" => flipMap($map);
+			$map = rotateMap($map);
+		}
+	}
+
 	function findMapLayout($map, $wantedPos) {
-		$prepSteps = [[],
-		              ['flipMapHorizontal'],
-		];
+		// We shift the map for 1 of the lights, then check the others to
+		// see if this orientation is correct, so learn the ID that we're shifting to.
+		$light1ID = array_keys($wantedPos);
+		$light1ID = array_shift($light1ID);
 
-		foreach ($prepSteps as $steps) {
-			echo 'Trying setup: ', json_encode($steps), "\n";
-			$newMap = $map;
+		foreach (getPossibleMaps($map) as $orientation => $newMap) {
+			$actualPos = [];
+			// Shift to light 1.
+			$actualPos[$light1ID] = findCells($newMap, $light1ID)[0];
+			$dX = ($wantedPos[$light1ID][0] - $actualPos[$light1ID][0]);
+			$dY = ($wantedPos[$light1ID][1] - $actualPos[$light1ID][1]);
+			$newMap = shiftMap($newMap, $dX, $dY);
 
-			foreach ($steps as $step) {
-				echo "\t", 'Step: ', $step, "\n";
-				$newMap = call_user_func($step, $map);
-			}
-
-			// Try all 4 rotations
-			for ($i = 0; $i < 4; $i++) {
-				echo "\t", 'Rotating... ', "\n";
-				$newMap = rotateMap($newMap);
-				$actualPos = [];
-				foreach ($wantedPos as $p => $_) { $actualPos[$p] = findCells($newMap, $p)[0]; }
-
-				// Shift for light 1
-				echo "\t", 'Shifting... ', "\n";
-				$newMap = shiftMap($newMap,($wantedPos[1][0] - $actualPos[1][0]),($wantedPos[1][1] - $actualPos[1][1]));
-				foreach ($wantedPos as $p => $_) { $actualPos[$p] = findCells($newMap, $p)[0]; }
-				if ($wantedPos == $actualPos) { return $newMap; }
-			}
+			// Check the newly shifted positions
+			foreach ($wantedPos as $p => $_) { $actualPos[$p] = findCells($newMap, $p)[0]; }
+			if ($wantedPos == $actualPos) { return $newMap; }
 		}
 
 		die('Unable to find alignment' . "\n");
