@@ -557,14 +557,18 @@
 			$rotate = [];
 			[$minX, $minY, $maxX, $maxY] = getBoundingBox($map);
 
-			for ($y = $maxY; $y >= $minY; $y--) {
-				for ($x = $minX; $x <= $maxX; $x++) {
+			foreach ($map as $y => $row) {
+				foreach ($row as $x => $cell) {
 					$y2 = $minY + ($x - $minX);
 					$x2 = $minX + ($maxY - $y);
 
-					$rotate[$y2][$x2] = $map[$y][$x];
+					$rotate[$y2][$x2] = $cell;
 				}
 			}
+
+			// Fix insertion-order
+			ksort($rotate);
+			foreach (array_keys($rotate) as $k) { ksort($rotate[$k]); }
 
 			$map = $rotate;
 		}
@@ -583,11 +587,14 @@
 		$flip = [];
 
 		[$minX, $minY, $maxX, $maxY] = getBoundingBox($map);
-		for ($y = $minY; $y <= $maxY; $y++) {
-			for ($x = $minX; $x <= $maxX; $x++) {
-				$flip[$y][$x] = $map[$y][$minX + $maxX - $x];
+		foreach ($map as $y => $row) {
+			foreach ($row as $x => $cell) {
+				$flip[$y][$minX + $maxX - $x] = $cell;
 			}
 		}
+
+		ksort($flip);
+		foreach (array_keys($flip) as $k) { ksort($flip[$k]); }
 
 		return $flip;
 	}
