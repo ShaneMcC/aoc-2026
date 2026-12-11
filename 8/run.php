@@ -10,32 +10,52 @@
 		$entries[$key] = $value;
 	}
 
-	// https://oeis.org/A000217
+	/**
+	 * Get the Nth triangle number.
+	 * https://oeis.org/A000217
+	 *
+	 * @param $n N.
+	 * @return $T $n-th Triangle Number
+	 */
 	function getTriangleNumber($n) {
 		return $n * ($n + 1)/2;
 	}
 
-	function getSmallestT($seedLen, $minLen) {
-		for ($i = 0; true; $i++) {
-			$t = getTriangleNumber($i);
-			if (($t + $seedLen) >= $minLen) {
-				return $i;
+	/**
+	 * Get the smallest N for getTriangleNumber that produces a number >= $minNum
+	 *
+	 * @param $minNum Minimum number needed to be reached
+	 * @return Int N
+	 */
+	function getSmallestN($minNum) {
+		for ($n = (int)floor(sqrt(2 * $minNum)); true; $n++) {
+			$t = getTriangleNumber($n);
+			if ($t >= $minNum) {
+				return $n;
 			}
 		}
 	}
 
-	// https://www.reddit.com/r/adventofcode/s/z6N7ZUyVRw
-	function getCharacterAtIndex($seed, $i) {
-		while ($i > strlen($seed)) {
+	/**
+	 * Get the password character at the given index for the given seed.
+	 * https://www.reddit.com/r/adventofcode/s/z6N7ZUyVRw
+	 *
+	 * @param $seed Seed
+	 * @param $idx Index
+	 * @return Character at $idx in the password created by $seed
+	 */
+	function getCharacterAtIndex($seed, $idx) {
+		$seedLen = strlen($seed);
+		while ($idx > $seedLen) {
 			// echo "====", "\n";
-			// echo "i: ", $i, "\n";
-			$t = getSmallestT(strlen($seed), $i);
-			// echo "t: ", $t, "\n";
-			$i = $t + (getTriangleNumber($t) + strlen($seed) - $i);
+			// echo "idx: ", $idx, "\n";
+			$n = getSmallestN($idx - $seedLen);
+			// echo "n: ", $n, "\n";
+			$idx = $n + (getTriangleNumber($n) + $seedLen - $idx);
 			// echo "====", "\n";
 		}
 
-		return $seed[$i - 1];
+		return $seed[$idx - 1];
 	}
 
 	function getPassword($seed, $start, $length) {
