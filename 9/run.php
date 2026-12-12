@@ -83,7 +83,7 @@
 		return $validTiles;
 	}
 
-	function getKnownBoard($board) {
+	function getKnownBoard($board, $changed = []) {
 		global $possibleTiles;
 
 		if (isDebug()) {
@@ -91,8 +91,6 @@
 		}
 
 		do {
-			$cost = 0;
-			$dots = 0;
 			$changes = 0;
 			foreach (cells($board) as [$x, $y, $cell]) {
 				if ($cell == '.') {
@@ -102,11 +100,9 @@
 					if (count($validTiles) == 1) {
 						$cell = $board[$y][$x] = $validTiles[0];
 						$changes++;
+						$changed[] = [$x, $y];
 					}
 				}
-
-				$cost += ($possibleTiles[$cell][0] ?? 0) * (1 + $y + (1000 * $x));
-				if ($cell == '.') { $dots++; }
 			}
 
 			if (isDebug()) {
@@ -114,7 +110,14 @@
 			}
 		} while ($changes > 0);
 
-		return [$cost, $board, $dots];
+		$cost = 0;
+		$dots = 0;
+		foreach (cells($board) as [$x, $y, $cell]) {
+			$cost += ($possibleTiles[$cell][0] ?? 0) * (1 + $y + (1000 * $x));
+			if ($cell == '.') { $dots++; }
+		}
+
+		return [$cost, $board, $dots, $changed];
 	}
 
 	function circuitHasLoop($board, $startX, $startY) {
@@ -150,9 +153,10 @@
 	[$part1, $starterBoard, $broken] = getKnownBoard($board);
 	echo 'Part 1: ', $part1, "\n";
 
-	$testBoards[] = $starterBoard;
+	$testBoards[] = [false, $starterBoard];
 	while (!empty($testBoards)) {
-		[$cost, $finalBoard, $broken] = getKnownBoard(array_pop($testBoards));
+		[$changed, $starterTestBoard] = array_pop($testBoards);
+		[$cost, $finalBoard, $broken, $changedCells] = getKnownBoard($starterTestBoard, ($changed !== FALSE ? [$changed] : []));
 
 		if ($broken == 0) {
 			// Check for only a single loop.
@@ -167,20 +171,22 @@
 			[$hasLoop, $tested] = circuitHasLoop($finalBoard, $startX, $startY);
 
 			if (count($tested) == $count) {
-				drawMap(printableBoard($finalBoard), true, "Final Board");
+				// drawMap(printableBoard($finalBoard), true, "Final Board");
 				echo 'Part 2: ', $cost, "\n";
 				break;
 			}
 		} else {
-			// Check if this is an invalid board (any looped-circuits.)
-			$allTested = [];
-			foreach (cells($finalBoard) as [$x, $y, $cell]) {
-				if ($cell != '.' && $cell != '#' && !isset($allTested["{$x},{$y}"])) {
-					[$hasLoop, $tested] = circuitHasLoop($finalBoard, $x, $y);
+			// Check if this is an invalid board (did we cause a loop)
+			if (!empty($changedCells)) {
+				$allTested = [];
+				foreach ($changedCells as $change) {
+					[$cX, $cY] = $change;
+					if (isset($allTested["{$cX},{$cY}"])) { continue; }
+					[$hasLoop, $tested] = circuitHasLoop($finalBoard, $cX, $cY);
 					if ($hasLoop) {
 						continue 2;
 					}
-					$allTested = array_merge($allTested, $tested);
+					$allTested += $tested;
 				}
 			}
 
@@ -193,8 +199,9 @@
 					foreach ($validTiles as $vt) {
 						$possibleBoard = $finalBoard;
 						$possibleBoard[$y][$x] = $vt;
-						$testBoards[] = $possibleBoard;
+						$testBoards[] = [[$x, $y], $possibleBoard];
 					}
+					break;
 				}
 			}
 		}
