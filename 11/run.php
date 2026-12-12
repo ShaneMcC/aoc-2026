@@ -5,39 +5,31 @@
 
 	function processAcc($acc, $instrs) {
 		foreach ($instrs as $instr) {
-			// echo sprintf('%-40s', $instr), ' => ';
-			$bits = [];
-
-			foreach (array_slice(explode(' ', $instr), 2) as $b) {
-				if ($b == 'acc') { $b = $acc; };
-				$bits[] = $b;
-			}
-
-			// echo sprintf('%-40s', implode(' ', $bits)), ' => ';
-
-			if (count($bits) > 3) {
-				if ($bits[5] == '>') {
-					$valid = $bits[4] > $bits[6];
-				} else {
-					$valid = $bits[4] < $bits[6];
-				}
-				if (!$valid) {
-					// echo "Skipped\n";
-					continue;
-				}
-			}
-
-			if ($bits[1] == '+') {
-				$acc = $bits[0] + $bits[2];
+			if (preg_match('/^acc = acc \+ ([-0-9]+)$/', $instr, $m)) {
+				[$_, $val] = $m;
+				$acc = $acc + $val;
+			} else if (preg_match('/^acc = acc \+ ([-0-9]+) if acc < ([-0-9]+)$/', $instr, $m)) {
+				[$_, $val, $compare] = $m;
+				if ($acc < $compare) { $acc = $acc + $val; }
+			} else if (preg_match('/^acc = acc \+ ([-0-9]+) if acc > ([-0-9]+)$/', $instr, $m)) {
+				[$_, $val, $compare] = $m;
+				if ($acc > $compare) { $acc = $acc + $val; }
+			} else if (preg_match('/^acc = ([-0-9]+) - acc$/', $instr, $m)) {
+				[$_, $val] = $m;
+				$acc = $val - $acc;
+			} else if (preg_match('/^acc = ([-0-9]+) - acc if acc < ([-0-9]+)$/', $instr, $m)) {
+				[$_, $val, $compare] = $m;
+				if ($acc < $compare) { $acc = $val - $acc; }
+			} else if (preg_match('/^acc = ([-0-9]+) - acc if acc > ([-0-9]+)$/', $instr, $m)) {
+				[$_, $val, $compare] = $m;
+				if ($acc > $compare) { $acc = $val - $acc; }
 			} else {
-				$acc = $bits[0] - $bits[2];
+				die("Unhandled Instruction: {$instr}\n");
 			}
-
-			// echo "${acc}\n";
 		}
-
 		return $acc;
 	}
+
 
 	$part1 = processAcc(2026, $input);
 	echo 'Part 1: ', $part1, "\n";
