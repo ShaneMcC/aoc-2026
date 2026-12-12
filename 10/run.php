@@ -105,20 +105,19 @@
 	$part2 = 1;
 	foreach ($areas as $a => $map) {
 		if (isDebug()) { echo "Area {$a}:\n"; }
-		$areaCount = 0;
-		$allRobots = [];
-		foreach (findCells($map, '@') as $i => $robot) {
-			$result = getShortestPath($map, [$robot]);
-			$areaCount += $result['len'];
 
-			$allRobots[] = $robot;
-			if (isDebug()) { echo "\tRobot {$i}: {$result['path']} ({$result['len']})\n"; }
-		}
-		$part1 *= $areaCount;
-
+		$allRobots = findCells($map, '@');
 		$result = getShortestPath($map, $allRobots);
 		$part2 *= $result['len'];
-		if (isDebug()) { echo "\tRobot {$i}: {$result['path']} ({$result['len']})\n"; }
+		if (isDebug()) { echo "\tBroadcast: {$result['len']}\n"; }
+
+		$areaCount = 0;
+		foreach ($allRobots as $i => $robot) {
+			$pathLen = getModifier($map, [$robot]);
+			$areaCount += $pathLen;
+			if (isDebug()) { echo "\t Robot {$i}: {$pathLen})\n"; }
+		}
+		$part1 *= $areaCount;
 	}
 
 	echo 'Part 1: ', $part1, "\n";
