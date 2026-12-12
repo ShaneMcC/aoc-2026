@@ -84,8 +84,6 @@
 	}
 
 	function getKnownBoard($board, $changed = []) {
-		global $possibleTiles;
-
 		if (isDebug()) {
 			drawMap(printableBoard($board), true, 'Initial State');
 		}
@@ -136,14 +134,7 @@
 			}
 		} while ($changes > 0);
 
-		$cost = 0;
-		$dots = 0;
-		foreach (cells($board) as [$x, $y, $cell]) {
-			$cost += ($possibleTiles[$cell][0] ?? 0) * (1 + $y + (1000 * $x));
-			if ($cell == '.') { $dots++; }
-		}
-
-		return [$cost, $board, $dots, $changed];
+		return [$board, $changed];
 	}
 
 	function circuitHasLoop($board, $startX, $startY) {
@@ -176,15 +167,37 @@
 		return [$hasLoop, $tested];
 	}
 
-	[$part1, $starterBoard, $broken] = getKnownBoard($board);
+	function isBroken($board) {
+		foreach (cells($board) as [$x, $y, $cell]) {
+			if ($cell == '.') {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	function getCost($board) {
+		global $possibleTiles;
+
+		$cost = 0;
+		$dots = 0;
+		foreach (cells($board) as [$x, $y, $cell]) {
+			$cost += ($possibleTiles[$cell][0] ?? 0) * (1 + $y + (1000 * $x));
+			if ($cell == '.') { $dots++; }
+		}
+		return $cost;
+	}
+
+	[$starterBoard, $changed] = getKnownBoard($board);
+	$part1 = getCost($starterBoard);
 	echo 'Part 1: ', $part1, "\n";
 
 	$testBoards[] = [false, $starterBoard];
 	while (!empty($testBoards)) {
 		[$changed, $starterTestBoard] = array_pop($testBoards);
-		[$cost, $finalBoard, $broken, $changedCells] = getKnownBoard($starterTestBoard, ($changed !== FALSE ? [$changed] : []));
+		[$finalBoard, $changedCells] = getKnownBoard($starterTestBoard, ($changed !== FALSE ? [$changed] : []));
 
-		if ($broken == 0) {
+		if (!isBroken($finalBoard)) {
 			// Check for only a single loop.
 			$count = 0;
 			[$startX, $startY] = [0, 0];
@@ -198,7 +211,8 @@
 
 			if (count($tested) == $count) {
 				// drawMap(printableBoard($finalBoard), true, "Final Board");
-				echo 'Part 2: ', $cost, "\n";
+				$part2 = getCost($finalBoard);
+				echo 'Part 2: ', $part2, "\n";
 				break;
 			}
 		} else {
