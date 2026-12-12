@@ -90,9 +90,29 @@
 			drawMap(printableBoard($board), true, 'Initial State');
 		}
 
+		$needsCheck = [];
+		if (empty($changed)) {
+			foreach (cells($board) as [$x, $y, $cell]) {
+				if ($cell == '.') {
+					$needsCheck[] = [$x, $y];
+				}
+			}
+		} else {
+			foreach ($changed as [$cX, $cY]) {
+				foreach (getAdjacentCells($board, $cX, $cY) as [$aX, $aY]) {
+					if ($board[$aY][$aX] == '.') {
+						$needsCheck[] = [$aX, $aY];
+					}
+				}
+			}
+		}
+
 		do {
 			$changes = 0;
-			foreach (cells($board) as [$x, $y, $cell]) {
+			while (!empty($needsCheck)) {
+				[$x, $y] = array_pop($needsCheck);
+				$cell = $board[$y][$x];
+
 				if ($cell == '.') {
 					$validTiles = getValidTiles($board, $x, $y);
 
@@ -101,6 +121,12 @@
 						$cell = $board[$y][$x] = $validTiles[0];
 						$changes++;
 						$changed[] = [$x, $y];
+
+						foreach (getAdjacentCells($board, $x, $y) as [$aX, $aY]) {
+							if ($board[$aY][$aX] == '.') {
+								$needsCheck[] = [$aX, $aY];
+							}
+						}
 					}
 				}
 			}
