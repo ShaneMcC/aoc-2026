@@ -4,50 +4,39 @@
 	$input = getInputLines();
 
 	$forwardMap = [
-		'add' => function($acc, $_, $val) {
+		'add_if_none' => function($acc, $val, $compare) {
 			return ($acc + $val);
 		},
-		'add_if_less' => function($acc, $_, $val, $compare) {
+		'add_if_less' => function($acc, $val, $compare) {
 			return ($acc < $compare) ? ($acc + $val) : $acc;
 		},
-		'add_if_more' => function($acc, $_, $val, $compare) {
+		'add_if_more' => function($acc, $val, $compare) {
 			return ($acc > $compare) ? ($acc + $val) : $acc;
 		},
-		'sub' => function($acc, $_, $val){
+		'sub_if_none' => function($acc, $val, $compare) {
 			return ($val - $acc);
 		},
-		'sub_if_less' => function($acc, $_, $val, $compare){
+		'sub_if_less' => function($acc, $val, $compare) {
 			return ($acc < $compare) ? ($val - $acc) : $acc;
 		},
-		'sub_if_more' => function($acc, $_, $val, $compare){
+		'sub_if_more' => function($acc, $val, $compare) {
 			return ($acc > $compare) ? ($val - $acc) : $acc;
 		},
 	];
 
-	$instrMap = [
-		'/^acc = acc \+ ([-0-9]+)$/' => ['add', 'add', 'none'],
-		'/^acc = acc \+ ([-0-9]+) if acc < ([-0-9]+)$/' => ['add_if_less', 'add', 'less'],
-		'/^acc = acc \+ ([-0-9]+) if acc > ([-0-9]+)$/' => ['add_if_more', 'add', 'more'],
-		'/^acc = ([-0-9]+) - acc$/' => ['sub', 'sub', 'none'],
-		'/^acc = ([-0-9]+) - acc if acc < ([-0-9]+)$/' => ['sub_if_less', 'sub', 'less'],
-		'/^acc = ([-0-9]+) - acc if acc > ([-0-9]+)$/' => ['sub_if_more', 'sub', 'more'],
-	];
+	$instrs = [];
+	foreach ($input as $line) {
+		preg_match('/^acc = (?:acc \+ ([-0-9]+)|([-0-9]+) - acc)(?: if acc ([<>]) ([-0-9]+))?$/S', $line, $m);
+		$instr = [
+			'',
+			!empty($m[1]) ? 'add' : 'sub',
+			!empty($m[1]) ? (int)$m[1] : (int)$m[2],
+			isset($m[3]) ? ($m[3] == '<' ? 'less' : 'more') : 'none',
+			isset($m[4]) ? (int)$m[4] : 0,
+		];
+		$instr[0] = "{$instr[1]}_if_{$instr[3]}";
 
-
-	function processAcc($acc, $instrs) {
-		global $instrMap, $forwardMap;
-
-		foreach ($instrs as $instr) {
-			foreach ($instrMap as $regex => [$name]) {
-				if (preg_match($regex, $instr, $m)) {
-					$acc = $forwardMap[$name]($acc, ...$m);
-					continue 2;
-				}
-			}
-			die("Unhandled Instr: {$instr}");
-		}
-
-		return $acc;
+		$instrs[] = $instr;
 	}
 
 	function clipRange($range, $start, $end) {
@@ -59,53 +48,40 @@
 		return $newRange['start'] <= $newRange['end'] ? $newRange : FALSE;
 	}
 
-	function getRanges($target, $instrs) {
-		global $instrMap;
+	function getRanges($target) {
+		global $instrs;
 
 		$ranges = [['start' => $target, 'end' => $target]];
 
 		foreach (array_reverse($instrs) as $instr) {
+			[$name, $type, $val, $condition, $compare] = $instr;
 			$newRanges = [];
 
-			if (isDebug()) { echo "instr: ", $instr, "\n"; }
+			if (isDebug()) { echo "instr: ", json_encode($instr), "\n"; }
 
-			foreach ($instrMap as $regex => [$name, $type, $condition]) {
-				if (preg_match($regex, $instr, $m)) {
-					if (isDebug()) { echo "type: ", $name, "\n"; }
-
-					foreach ($ranges as $r) {
-						if ($condition == 'none') {
-							[$_, $val] = $m;
-							$compare = null;
-						} else {
-							[$_, $val, $compare] = $m;
-						}
-
-						if ($type == 'add') {
-							$new = ['start' => $r['start'] - $val, 'end' => $r['end'] - $val];
-						} else if ($type == 'sub') {
-							$new = ['start' => $val - $r['end'], 'end' => $val - $r['start']];
-						} else {
-							die("Unknown Instr: {$instr}");
-						}
-
-						if ($condition == 'more') {
-							$below = clipRange($new, $compare + 1, PHP_INT_MAX);
-							$above = clipRange($r, PHP_INT_MIN, $compare);
-							if ($below) { $newRanges[] = $below; }
-							if ($above) { $newRanges[] = $above; }
-						} else if ($condition == 'less') {
-							$below = clipRange($new, PHP_INT_MIN, $compare - 1);
-							$above = clipRange($r, $compare, PHP_INT_MAX);
-							if ($below) { $newRanges[] = $below; }
-							if ($above) { $newRanges[] = $above; }
-						} else if ($condition == 'none') {
-							$newRanges[] = $new;
-						}
-
-					}
-
+			foreach ($ranges as $r) {
+				if ($type == 'add') {
+					$new = ['start' => $r['start'] - $val, 'end' => $r['end'] - $val];
+				} else if ($type == 'sub') {
+					$new = ['start' => $val - $r['end'], 'end' => $val - $r['start']];
+				} else {
+					die("Unknown Instr: {$instr}");
 				}
+
+				if ($condition == 'more') {
+					$below = clipRange($r, PHP_INT_MIN, $compare);
+					$above = clipRange($new, $compare + 1, PHP_INT_MAX);
+					if ($below) { $newRanges[] = $below; }
+					if ($above) { $newRanges[] = $above; }
+				} else if ($condition == 'less') {
+					$below = clipRange($new, PHP_INT_MIN, $compare - 1);
+					$above = clipRange($r, $compare, PHP_INT_MAX);
+					if ($below) { $newRanges[] = $below; }
+					if ($above) { $newRanges[] = $above; }
+				} else if ($condition == 'none') {
+					$newRanges[] = $new;
+				}
+
 			}
 
 			// Merge new ranges as needed.
@@ -132,11 +108,14 @@
 		return $ranges;
 	}
 
-	$part1 = processAcc(2026, $input);
+	$part1 = 2026;
+	foreach ($instrs as [$name, $_, $val, $_, $cmp]) {
+		$part1 = $forwardMap[$name]($part1, $val, $cmp);
+	}
 	echo 'Part 1: ', $part1, "\n";
 
 	if (isDebug()) { echo "---\n"; }
-	$ranges = getRanges(2026, $input);
+	$ranges = getRanges(2026);
 	$part2 = 0;
 	foreach ($ranges as $range) {
 		$part2 += $range['end'] - $range['start'] + 1;
