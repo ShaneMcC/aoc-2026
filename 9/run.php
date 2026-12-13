@@ -168,10 +168,8 @@
 	}
 
 	function isBroken($board) {
-		foreach (cells($board) as [$x, $y, $cell]) {
-			if ($cell == '.') {
-				return true;
-			}
+		foreach ($board as $row) {
+			if (in_array('.', $row)) { return true; }
 		}
 		return false;
 	}
