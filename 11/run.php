@@ -111,14 +111,16 @@
 			// Merge new ranges as needed.
 			$ranges = [];
 			sort($newRanges);
-			$newRanges = array_values(array_unique($newRanges, SORT_REGULAR));
-
 			debugOut("new: ", json_encode($newRanges), "\n");
-			while (!empty($newRanges)) {
-				$r = array_shift($newRanges);
-				while (!empty($newRanges) && $newRanges[0]['start'] <= $r['end'] + 1) {
-					$r2 = array_shift($newRanges);
-					$r['end'] = max($r['end'], $r2['end']);
+			for ($i = 0; $i < count($newRanges); $i++) {
+				$r = $newRanges[$i];
+				for ($j = $i + 1; $j < count($newRanges); $j++) {
+					if ($newRanges[$j]['start'] <= $r['end'] + 1) {
+						$r['end'] = max($r['end'], $newRanges[$j]['end']);
+						$i++;
+						continue;
+					}
+					break;
 				}
 				$ranges[] = $r;
 			}
