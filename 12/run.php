@@ -117,6 +117,4 @@
 	}
 
 	$part1 = getPathCost($rooms['T']['recursive'], $starts, $ends, 9, false)['Right'];
-	// Seems to work for me, but not technically right?
-	// $part1 = getPathCost($rooms['T']['recursive'], [$positions['Left']], [$positions['Right']], 9);
 	echo 'Part 1: ', $part1, "\n";
