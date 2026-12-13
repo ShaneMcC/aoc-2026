@@ -54,8 +54,9 @@
 		$ranges = [['start' => $target, 'end' => $target]];
 
 		foreach (array_reverse($instrs) as $instr) {
-			[$name, $type, $val, $condition, $compare] = $instr;
-			$newRanges = [];
+			[$_, $type, $val, $condition, $compare] = $instr;
+			$ran = [];
+			$skipped = [];
 
 			if (isDebug()) { echo "instr: ", json_encode($instr), "\n"; }
 
@@ -71,22 +72,22 @@
 				if ($condition == 'more') {
 					$below = clipRange($r, PHP_INT_MIN, $compare);
 					$above = clipRange($new, $compare + 1, PHP_INT_MAX);
-					if ($below) { $newRanges[] = $below; }
-					if ($above) { $newRanges[] = $above; }
+					if ($below) { $skipped[] = $below; }
+					if ($above) { $ran[] = $above; }
 				} else if ($condition == 'less') {
 					$below = clipRange($new, PHP_INT_MIN, $compare - 1);
 					$above = clipRange($r, $compare, PHP_INT_MAX);
-					if ($below) { $newRanges[] = $below; }
-					if ($above) { $newRanges[] = $above; }
+					if ($below) { $ran[] = $below; }
+					if ($above) { $skipped[] = $above; }
 				} else if ($condition == 'none') {
-					$newRanges[] = $new;
+					$ran[] = $new;
 				}
-
 			}
-
 			// Merge new ranges as needed.
 			$ranges = [];
-			sort($newRanges);
+			if ($type == 'sub') { $ran = array_reverse($ran); }
+			$newRanges = ($condition == 'more') ? array_merge($skipped, $ran) : array_merge($ran, $skipped);
+
 			if (isDebug()) { echo "new: ", json_encode($newRanges), "\n"; }
 			for ($i = 0; $i < count($newRanges); $i++) {
 				$r = $newRanges[$i];
