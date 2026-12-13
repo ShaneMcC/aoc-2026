@@ -67,11 +67,11 @@
 		foreach (array_reverse($instrs) as $instr) {
 			$newRanges = [];
 
-			debugOut("instr: ", $instr, "\n");
+			if (isDebug()) { echo "instr: ", $instr, "\n"; }
 
 			foreach ($instrMap as $regex => [$name, $type, $condition]) {
 				if (preg_match($regex, $instr, $m)) {
-					debugOut("type: ", $name, "\n");
+					if (isDebug()) { echo "type: ", $name, "\n"; }
 
 					foreach ($ranges as $r) {
 						if ($condition == 'none') {
@@ -111,7 +111,7 @@
 			// Merge new ranges as needed.
 			$ranges = [];
 			sort($newRanges);
-			debugOut("new: ", json_encode($newRanges), "\n");
+			if (isDebug()) { echo "new: ", json_encode($newRanges), "\n"; }
 			for ($i = 0; $i < count($newRanges); $i++) {
 				$r = $newRanges[$i];
 				for ($j = $i + 1; $j < count($newRanges); $j++) {
@@ -125,8 +125,8 @@
 				$ranges[] = $r;
 			}
 
-			debugOut("merged: ", json_encode($ranges), "\n");
-			debugOut("---\n");
+			if (isDebug()) { echo "merged: ", json_encode($ranges), "\n"; }
+			if (isDebug()) { echo "---\n"; }
 		}
 
 		return $ranges;
@@ -135,7 +135,7 @@
 	$part1 = processAcc(2026, $input);
 	echo 'Part 1: ', $part1, "\n";
 
-	debugOut("---\n");
+	if (isDebug()) { echo "---\n"; }
 	$ranges = getRanges(2026, $input);
 	$part2 = 0;
 	foreach ($ranges as $range) {
